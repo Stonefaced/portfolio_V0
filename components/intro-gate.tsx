@@ -20,10 +20,7 @@ export function IntroGate() {
 
   useEffect(() => {
     try {
-      if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1') {
-        document.documentElement.classList.add('intro-already-seen')
-        setVisible(false)
-      }
+      if (window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1') setVisible(false)
     } catch {
       setVisible(true)
     }
@@ -77,7 +74,6 @@ export function IntroGate() {
     updateProgress(1)
     setLeaving(true)
     exitTimerRef.current = window.setTimeout(() => {
-      document.documentElement.classList.add('intro-already-seen')
       setVisible(false)
       window.scrollTo({ top: 0, behavior: 'instant' })
       window.requestAnimationFrame(() => (focusReturnRef.current ?? document.querySelector<HTMLElement>('.wordmark'))?.focus())
@@ -87,7 +83,6 @@ export function IntroGate() {
   function replay() {
     if (visible) return
     focusReturnRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    document.documentElement.classList.remove('intro-already-seen')
     updateProgress(0)
     setLeaving(false)
     setVisible(true)
