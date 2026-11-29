@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, BriefcaseBusiness, Code2, FileText, Home, Send, Terminal, Wrench } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const dockItems = [
   { label: 'Home', href: '/', icon: Home },
@@ -19,6 +19,15 @@ const dockItems = [
 export function FloatingDock() {
   const pathname = usePathname()
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [visible, setVisible] = useState(true)
+
+  useEffect(() => {
+    const toggle = () => setVisible((current) => !current)
+    window.addEventListener('portfolio:toggle-dock', toggle)
+    return () => window.removeEventListener('portfolio:toggle-dock', toggle)
+  }, [])
+
+  if (!visible) return null
 
   return <nav className="floating-dock" aria-label="Quick navigation" onMouseLeave={() => setHoveredIndex(null)}>
     {dockItems.map((item, index) => {

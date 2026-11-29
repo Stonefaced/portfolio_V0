@@ -51,11 +51,17 @@ export function TerminalLauncher({ onOpen }: { onOpen?: () => void }) {
     const handleDockOpen = () => {
       if (!isOpen) openTerminal()
     }
+    const handleMenuToggle = () => {
+      if (isOpen) closeTerminal()
+      else openTerminal()
+    }
     window.addEventListener('keydown', handleGlobalKeyDown)
     window.addEventListener('portfolio:open-terminal', handleDockOpen)
+    window.addEventListener('portfolio:toggle-terminal', handleMenuToggle)
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown)
       window.removeEventListener('portfolio:open-terminal', handleDockOpen)
+      window.removeEventListener('portfolio:toggle-terminal', handleMenuToggle)
     }
   }, [isOpen])
 

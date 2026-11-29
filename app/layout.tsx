@@ -1,4 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
+import Link from 'next/link'
+import { AmbientFxProvider, AmbientFxToggle } from '@/components/ambient-fx'
 import type { Metadata, Viewport } from 'next'
 import { SiteNav } from '@/components/site-nav'
 import { FloatingDock } from '@/components/floating-dock'
@@ -14,5 +16,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: 'dark', themeColor: '#09090b', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className="antialiased"><SiteNav />{children}<FloatingDock/><footer className="site-footer wrap"><span>© {new Date().getFullYear()} Asish Kumar Patro</span><span>Designed & built with intent <i className="live-dot" aria-label="online" /></span></footer>{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+  return <html lang="en"><body className="antialiased"><AmbientFxProvider><div className="ambient-site-content"><SiteNav />{children}<FloatingDock/><footer className="site-footer wrap"><div className="footer-signoff"><div><p className="footer-primary">Designed in India. Assembled by Asish.</p><p className="footer-secondary">That&apos;s a wrap. Thanks for scrolling — ready for the next build?</p></div><div className="footer-location"><span>Bhubaneswar, India <span aria-hidden="true">🇮🇳</span></span><AmbientFxToggle/></div></div><nav className="footer-links" aria-label="Footer quick links"><Link href="/">Home</Link><Link href="/projects">Projects</Link><Link href="/skills">Skills</Link><Link href="/toolbox">Toolbox</Link><Link href="/experience">Experience</Link><Link href="/notes">Notes</Link><Link href="/changelog">Changelog</Link><Link href="/contact">Contact</Link><a href="https://github.com/Stonefaced" target="_blank" rel="noreferrer">GitHub ↗</a><span>© {new Date().getFullYear()} Asish Kumar Patro</span></nav></footer>{process.env.NODE_ENV === 'production' && <Analytics />}</div></AmbientFxProvider></body></html>
 }

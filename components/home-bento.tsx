@@ -46,7 +46,7 @@ export function HomeBento() {
         <span className="bento-index">02 / TOOLBOX</span>
         <h3>Modern stack</h3>
         <p>Tools I’m building with and learning every week.</p>
-        <div className="bento-tech-grid">{technologies.map((technology, index) => <div className="bento-tech" key={technology.name} style={{ animationDelay: `${index * 90}ms` }} title={technology.name}><span>{technology.mark}</span><small>{technology.name}</small></div>)}</div>
+        <div className="bento-tech-grid">{technologies.map((technology, index) => <div className="bento-tech" key={technology.name} style={{ animationDelay: `${index * 90}ms` }} title={technology.name}><span>{technology.mark}</span><small>{technology.name}</small></div>)}</div><Link className="bento-text-link" href="/toolbox">See the full toolbox <ArrowUpRight size={14}/></Link>
       </article>
       <article className="bento-card bento-community-card">
         <span className="bento-index">03 / OPEN SOURCE</span>
