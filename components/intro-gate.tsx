@@ -72,17 +72,20 @@ export function IntroGate() {
     holdingRef.current = false
     setHolding(false)
     updateProgress(1)
+    document.querySelector<HTMLElement>('.ambient-site-content')?.classList.add('is-intro-entering')
     setLeaving(true)
     exitTimerRef.current = window.setTimeout(() => {
       setVisible(false)
+      document.querySelector<HTMLElement>('.ambient-site-content')?.classList.remove('is-intro-entering')
       window.scrollTo({ top: 0, behavior: 'instant' })
       window.requestAnimationFrame(() => (focusReturnRef.current ?? document.querySelector<HTMLElement>('.wordmark'))?.focus())
-    }, 640)
+    }, 800)
   }
 
   function replay() {
     if (visible) return
     focusReturnRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    document.querySelector<HTMLElement>('.ambient-site-content')?.classList.remove('is-intro-entering')
     updateProgress(0)
     setLeaving(false)
     setVisible(true)
