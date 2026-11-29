@@ -61,7 +61,7 @@ function nextStep(head: number, targets: number[], body: number[]): number {
 }
 
 export function Activity() {
-  const { data, error, isLoading } = useSWR<ContributionResponse>('/api/github-contributions', fetchContributions, {
+  const { data, error, isLoading } = useSWR<ContributionResponse>('/api/github-activity', fetchContributions, {
     revalidateOnFocus: false,
     refreshInterval: 60 * 60 * 1000,
     errorRetryCount: 3,
@@ -107,7 +107,7 @@ export function Activity() {
   }
 
   return <section aria-labelledby="engineering-activity-title">
-    <div className="section-head"><div><div className="kicker">Consistency over intensity</div><h2 id="engineering-activity-title">Engineering activity</h2></div><span className="activity-live" role="status">{statusText}</span></div>
+    <div className="section-head activity-section-head"><div><div className="kicker">Consistency over intensity</div><h2 id="engineering-activity-title">Engineering activity</h2></div><div className="activity-heading-actions"><span className="activity-live" role="status">{statusText}</span><a className="activity-user-badge" href="https://github.com/Stonefaced" target="_blank" rel="noreferrer">@Stonefaced</a></div></div>
     <div className="panel">
       <div className="activity-head"><strong>Last year · 52 weeks</strong><span>{live ? `${targets.length} commit days` : 'GitHub contribution calendar'}</span></div>
       <div className="heatmap-wrap" aria-label="GitHub contributions for the last 52 weeks">
