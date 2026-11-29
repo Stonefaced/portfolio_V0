@@ -25,12 +25,21 @@ export function HomeBento() {
           <p>Turning coursework and ideas into fast, responsive web apps and practical systems—with a clear purpose, readable structure, and thoughtful details.</p>
           <div className="bento-inline-note"><Code2 size={14}/> Small scope. Useful outcome.</div>
         </div>
-        <div className="bento-wireframe" aria-hidden="true">
+        <div className="bento-preview-stage" aria-hidden="true">
+        <div className="bento-wireframe">
           <div className="bento-wireframe-top"><span className="bento-light"/><span className="bento-light"/><span className="bento-light"/><span className="bento-file-name">workspace / overview.tsx</span></div>
           <div className="bento-wireframe-body">
             <div className="bento-wireframe-sidebar"><i/><i/><i/><i/></div>
             <div className="bento-wireframe-content"><div className="bento-wireframe-title"/><div className="bento-wireframe-copy"/><div className="bento-wireframe-copy short"/><div className="bento-wireframe-panels"><i/><i/><i/></div><div className="bento-wireframe-terminal"><span>asish@kiit:~$</span> ship --small<span className="bento-cursor"/></div></div>
           </div>
+        </div>
+        <div className="bento-phone-preview">
+          <div className="bento-phone-status"><span>09:41</span><i/></div>
+          <div className="bento-phone-header"><span>KIIT Drive</span><span className="bento-phone-avatar"/></div>
+          <div className="bento-phone-hero"><span className="bento-phone-vehicle"/><span>Explore your next drive</span></div>
+          <div className="bento-phone-highlight"><i/><i/></div>
+          <span className="bento-phone-action">Explore cars</span>
+        </div>
         </div>
       </article>
       <article className="bento-card bento-stack-card">
