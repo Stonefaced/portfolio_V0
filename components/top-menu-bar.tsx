@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { CHATGPT_PROFILE_URL } from '@/lib/profile-actions'
+import { ReplayIntroButton } from '@/components/intro-gate'
 
 const githubUrl = 'https://github.com/Stonefaced'
 type MenuName = 'File' | 'Edit' | 'View'
@@ -127,7 +128,7 @@ export function TopMenuBar() {
           <button role="menuitem" tabIndex={-1} type="button" onClick={toggleTerminal}>Toggle Terminal <span className="menu-shortcut">Ctrl+K</span></button>
         </>}
         {name === 'View' && <>
-          {([['Projects','/projects'],['Skills','/skills'],['Toolbox','/toolbox'],['Experience','/experience'],['Notes','/notes'],['Changelog','/changelog'],['Contact','/contact']] as const).map(([label, href]) => <Link role="menuitem" tabIndex={-1} href={href} key={href} onClick={() => setOpenMenu(null)}>{label}</Link>)}
+          {([['Projects','/projects'],['Skills','/skills'],['Toolbox','/toolbox'],['Experience','/experience'],['Notes','/notes'],['Changelog','/changelog'],['Contact','/contact']] as const).map(([label, href]) => <Link role="menuitem" tabIndex={-1} href={href} key={href} onClick={() => setOpenMenu(null)}>{label}</Link>)}<ReplayIntroButton role="menuitem" tabIndex={-1} className="top-menu-replay" onReplay={() => setOpenMenu(null)}/>
         </>}
       </div>}
     </div>)}

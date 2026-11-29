@@ -108,7 +108,7 @@ export function AmbientFxProvider({ children }: { children: ReactNode }) {
   }, [enabled])
 
   const value = { enabled, toggle: () => setEnabled((current) => !current) }
-  return <AmbientFxContext.Provider value={value}><div className="ambient-scene"><canvas ref={canvasRef} className={`ambient-canvas${enabled ? ' is-enabled' : ''}`} aria-hidden="true"/><div className="ambient-content">{children}</div></div></AmbientFxContext.Provider>
+  return <AmbientFxContext.Provider value={value}><div className="ambient-scene"><canvas ref={canvasRef} className={`ambient-canvas${enabled ? ' is-enabled' : ''}`} aria-hidden="true"/>{children}</div></AmbientFxContext.Provider>
 }
 
 export function AmbientFxToggle() {
