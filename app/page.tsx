@@ -1,4 +1,5 @@
 import { HomePage } from '@/components/portfolio'
+import { getGitHubProjects } from '@/lib/github-repositories'
 
 async function getPublicRepoCount(): Promise<number | null> {
   try {
@@ -16,6 +17,6 @@ async function getPublicRepoCount(): Promise<number | null> {
 }
 
 export default async function Page() {
-  const publicRepoCount = await getPublicRepoCount()
-  return <HomePage publicRepoCount={publicRepoCount} />
+  const [publicRepoCount, projectData] = await Promise.all([getPublicRepoCount(), getGitHubProjects()])
+  return <HomePage publicRepoCount={publicRepoCount} projectData={projectData} />
 }

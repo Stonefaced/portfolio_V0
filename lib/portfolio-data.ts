@@ -4,14 +4,18 @@ export type Project = {
   eyebrow: string
   description: string
   category: 'Web & Full-Stack' | 'Cloud & Infrastructure'
-  status: 'SHIPPED'
+  status: 'SHIPPED' | 'PUBLIC'
   stack: string[]
   repoUrl: string
   preview: string[]
-  problem: string
-  solution: string
-  architecture: string[]
-  checklist: string[]
+  problem?: string
+  solution?: string
+  architecture?: string[]
+  checklist?: string[]
+  stars?: number | null
+  primaryLanguage?: string | null
+  updatedAt?: string | null
+  githubDescription?: string | null
 }
 
 export const projects: Project[] = [
