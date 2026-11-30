@@ -79,7 +79,7 @@ export function IntroGate() {
       document.querySelector<HTMLElement>('.ambient-site-content')?.classList.remove('is-intro-entering')
       window.scrollTo({ top: 0, behavior: 'instant' })
       window.requestAnimationFrame(() => (focusReturnRef.current ?? document.querySelector<HTMLElement>('.wordmark'))?.focus())
-    }, 800)
+    }, 1050)
   }
 
   function replay() {
