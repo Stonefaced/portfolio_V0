@@ -1,2 +1,7 @@
 import { ProjectsPage } from '@/components/portfolio'
-export default function Page(){return <ProjectsPage/>}
+import { getGitHubProjects } from '@/lib/github-repositories'
+
+export default async function Page() {
+  const projectData = await getGitHubProjects()
+  return <ProjectsPage projectData={projectData} />
+}
