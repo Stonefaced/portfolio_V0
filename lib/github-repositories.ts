@@ -1,22 +1,24 @@
 import { projects, type Project } from '@/lib/portfolio-data'
 
-type GitHubRepository = {
+export type GitHubRepository = {
   name: string
   html_url: string
   description: string | null
   stargazers_count: number
   language: string | null
   updated_at: string
+  pushed_at?: string | null
 }
 
-function isGitHubRepository(value: unknown): value is GitHubRepository {
+export function isGitHubRepository(value: unknown): value is GitHubRepository {
   if (typeof value !== 'object' || value === null) return false
   if (!('name' in value) || typeof value.name !== 'string') return false
   if (!('html_url' in value) || typeof value.html_url !== 'string' || !value.html_url.startsWith('https://github.com/')) return false
   if (!('stargazers_count' in value) || typeof value.stargazers_count !== 'number') return false
   if (!('updated_at' in value) || typeof value.updated_at !== 'string') return false
   return (!('description' in value) || value.description === null || typeof value.description === 'string') &&
-    (!('language' in value) || value.language === null || typeof value.language === 'string')
+    (!('language' in value) || value.language === null || typeof value.language === 'string') &&
+    (!('pushed_at' in value) || value.pushed_at === null || typeof value.pushed_at === 'string')
 }
 
 function slugifyRepositoryName(name: string) {
@@ -47,7 +49,7 @@ function mergeRepositories(repositories: GitHubRepository[]): Project[] {
         repoUrl: repository.html_url,
         stars: repository.stargazers_count,
         primaryLanguage: repository.language,
-        updatedAt: repository.updated_at,
+        updatedAt: repository.pushed_at || repository.updated_at,
         githubDescription: repository.description,
       }
     }
@@ -66,7 +68,7 @@ function mergeRepositories(repositories: GitHubRepository[]): Project[] {
       preview: [`language: ${language || 'not specified'}`, 'source: github.com/Stonefaced'],
       stars: repository.stargazers_count,
       primaryLanguage: language,
-      updatedAt: repository.updated_at,
+      updatedAt: repository.pushed_at || repository.updated_at,
       githubDescription: repository.description,
     }
   })
@@ -76,6 +78,23 @@ function mergeRepositories(repositories: GitHubRepository[]): Project[] {
     .map(withFallbackMetadata)
 
   return [...liveProjects, ...missingFallbacks]
+}
+
+export function hydrateProjectsFromRepos(baseProjects: Project[], repositories: GitHubRepository[]): Project[] {
+  const byName = new Map(repositories.map((repo) => [repo.name.toLowerCase(), repo]))
+  return baseProjects.map((project) => {
+    const repoKey = project.repoUrl.split('/').at(-1)?.toLowerCase() ?? project.name.toLowerCase()
+    const match = byName.get(repoKey)
+    if (!match) return project
+    return {
+      ...project,
+      repoUrl: match.html_url,
+      stars: match.stargazers_count,
+      primaryLanguage: match.language ?? project.primaryLanguage ?? project.stack[0] ?? null,
+      updatedAt: match.pushed_at || match.updated_at,
+      githubDescription: match.description ?? project.githubDescription ?? null,
+    }
+  })
 }
 
 export async function getGitHubProjects(): Promise<Project[]> {

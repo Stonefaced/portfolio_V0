@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowDownRight } from 'lucide-react'
 import { MemojiVideo } from '@/components/memoji-video'
+import { SpotlightCard } from '@/components/spotlight-card'
 import type { Project } from '@/lib/portfolio-data'
 
 export function StickyHeroStage({ children }: { children: ReactNode }) {
@@ -186,26 +187,27 @@ export function ScrollFocusSection({ projectCount }: { projectCount: number }) {
         {panels.map((panel, index) => (
           <motion.div
             key={panel.title}
-            className="panel focus-panel"
             initial={reducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h3>{panel.title}</h3>
-            {index === 0 && (
-              <MemojiVideo
-                src="/memoji/laptop.mp4"
-                className="w-52 h-52 sm:w-64 sm:h-64 mx-auto my-2 rounded-xl"
-                ariaLabel="Coding behind laptop Memoji"
-              />
-            )}
-            <ul>
-              {panel.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p className="subtle">{panel.subtle}</p>
+            <SpotlightCard className="panel focus-panel h-full">
+              <h3>{panel.title}</h3>
+              {index === 0 && (
+                <MemojiVideo
+                  src="/memoji/laptop.mp4"
+                  className="w-52 h-52 sm:w-64 sm:h-64 mx-auto my-2 rounded-xl"
+                  ariaLabel="Coding behind laptop Memoji"
+                />
+              )}
+              <ul>
+                {panel.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="subtle">{panel.subtle}</p>
+            </SpotlightCard>
           </motion.div>
         ))}
       </div>
@@ -243,19 +245,20 @@ export function ScrollEducationSection() {
           className="absolute top-6 left-[1px] h-2 w-2 rounded-full border border-[#09090b] bg-[#10b981]"
         />
         <motion.div
-          className="panel education-strip"
           initial={reducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div>
-            <strong>Kalinga Institute of Industrial Technology</strong>
-            <p>B.Tech Computer Science &amp; Engineering · 2025–2029 · Bhubaneswar, India</p>
-          </div>
-          <Link className="text-link" href="/experience">
-            Education details <ArrowDownRight size={13} />
-          </Link>
+          <SpotlightCard className="panel education-strip">
+            <div>
+              <strong>Kalinga Institute of Industrial Technology</strong>
+              <p>B.Tech Computer Science &amp; Engineering · 2025–2029 · Bhubaneswar, India</p>
+            </div>
+            <Link className="text-link" href="/experience">
+              Education details <ArrowDownRight size={13} />
+            </Link>
+          </SpotlightCard>
         </motion.div>
       </div>
     </section>

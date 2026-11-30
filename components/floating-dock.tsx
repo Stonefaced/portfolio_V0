@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { BookOpen, BriefcaseBusiness, Code2, FileText, Home, Send, Terminal, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { LinkedInIcon } from '@/components/linkedin-icon'
+import { useSound } from '@/components/sound-provider'
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/portfolio-data'
 
 const dockItems = [
@@ -23,6 +24,7 @@ export function FloatingDock() {
   const pathname = usePathname()
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [visible, setVisible] = useState(true)
+  const { playTick, playClick } = useSound()
 
   useEffect(() => {
     const toggle = () => setVisible((current) => !current)
@@ -43,16 +45,22 @@ export function FloatingDock() {
       const commonProps = {
         className: `dock-item${active ? ' dock-item-active' : ''}${hoveredIndex === index ? ' dock-item-hovered' : ''}`,
         style: { transform: `translateY(${distance === 0 ? '-3px' : '0'}) scale(${scale})` },
-        onMouseEnter: () => setHoveredIndex(index),
-        onFocus: () => setHoveredIndex(index),
+        onMouseEnter: () => {
+          setHoveredIndex(index)
+          playTick()
+        },
+        onFocus: () => {
+          setHoveredIndex(index)
+          playTick()
+        },
         onBlur: () => setHoveredIndex(null),
       }
 
       if ('terminal' in item) {
-        return <button {...commonProps} type="button" key={item.label} aria-label="Open terminal command drawer (Ctrl+K)" onClick={() => window.dispatchEvent(new Event('portfolio:open-terminal'))}>{contents}</button>
+        return <button {...commonProps} type="button" key={item.label} aria-label="Open terminal command drawer (Ctrl+K)" onClick={() => { playClick(); window.dispatchEvent(new Event('portfolio:open-terminal')) }}>{contents}</button>
       }
 
-      return <Link {...commonProps} key={item.label} href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>{contents}</Link>
+      return <Link {...commonProps} key={item.label} href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} onClick={playClick}>{contents}</Link>
     })}
   </nav>
 }
