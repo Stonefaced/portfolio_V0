@@ -1,3 +1,7 @@
+export const GITHUB_URL = 'https://github.com/Stonefaced'
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/asish-kumar-patro-36b8b02b8'
+export const CONTACT_EMAIL = ''
+
 export type Project = {
   slug: string
   name: string

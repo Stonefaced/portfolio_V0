@@ -1,19 +1,18 @@
 'use client'
 
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import useSWR from 'swr'
-import { Pause, Play, RotateCcw, Terminal } from 'lucide-react'
 
 type ContributionDay = { date: string; count: number; level: number }
 type ContributionResponse = { available: boolean; total: number | null; contributions: ContributionDay[] }
-type SnakeState = { head: number; body: number[]; eaten: Set<number> }
+type SnakeState = { head: number; body: number[]; eaten: Set<number>; phase: 'eat' | 'restore' }
 
 const WEEKS = 52
 const DAYS_PER_WEEK = 7
 const CELL_COUNT = WEEKS * DAYS_PER_WEEK
 const START = Math.floor(WEEKS / 2) * DAYS_PER_WEEK + Math.floor(DAYS_PER_WEEK / 2)
 const EMPTY_DAYS: ContributionDay[] = Array.from({ length: CELL_COUNT }, () => ({ date: '', count: 0, level: 0 }))
-const INITIAL_SNAKE: SnakeState = { head: START, body: [START], eaten: new Set() }
+const INITIAL_SNAKE: SnakeState = { head: START, body: [START], eaten: new Set(), phase: 'eat' }
 
 async function fetchContributions(url: string): Promise<ContributionResponse> {
   const response = await fetch(url)
@@ -54,7 +53,17 @@ function nextStep(head: number, targets: number[], body: number[]): number {
     }
   }
 
-  if (goal === -1) return head
+  if (goal === -1) {
+    const week = Math.floor(head / DAYS_PER_WEEK)
+    const day = head % DAYS_PER_WEEK
+    const neighbors = [
+      ...(week > 0 ? [head - DAYS_PER_WEEK] : []),
+      ...(week < WEEKS - 1 ? [head + DAYS_PER_WEEK] : []),
+      ...(day > 0 ? [head - 1] : []),
+      ...(day < DAYS_PER_WEEK - 1 ? [head + 1] : []),
+    ]
+    return neighbors.find((neighbor) => !blocked.has(neighbor)) ?? neighbors[0] ?? head
+  }
   let step = goal
   while (parents[step] !== head && parents[step] !== step) step = parents[step]
   return step
@@ -69,9 +78,6 @@ export function Activity() {
   const live = data?.available === true && Array.isArray(data.contributions)
   const days = useMemo(() => live ? data.contributions.slice(-CELL_COUNT) : EMPTY_DAYS, [data, live])
   const targets = useMemo(() => days.flatMap((day, index) => day.count > 0 ? [index] : []), [days])
-  const [playing, setPlaying] = useState(true);
-  const cycleTimeoutRef = useRef<number | null>(null);
-
   const [snake, setSnake] = useState<SnakeState>(INITIAL_SNAKE)
   const bodyCells = useMemo(() => new Set(snake.body), [snake.body])
   const statusText = live && data.total !== null
@@ -83,36 +89,46 @@ export function Activity() {
         : '● contribution data unavailable'
 
   useEffect(() => {
-    if (!playing || !live || targets.length === 0) return
+    if (!live || targets.length === 0) return
     const timer = window.setInterval(() => {
       setSnake((current) => {
-        const remaining = targets.filter((target) => !current.eaten.has(target))
-        if (remaining.length === 0) {
-            // All commit nodes eaten – schedule a reset after 1 s for infinite looping
-            if (cycleTimeoutRef.current) clearTimeout(cycleTimeoutRef.current);
-            cycleTimeoutRef.current = window.setTimeout(() => {
-              setSnake({ ...INITIAL_SNAKE, eaten: new Set() });
-            }, 1000);
-            return current;
-          return current.eaten.size > 0 ? INITIAL_SNAKE : current
+        if (current.phase === 'eat') {
+          const remaining = targets.filter((target) => !current.eaten.has(target))
+          if (remaining.length === 0) {
+            return { ...current, phase: 'restore' }
+          }
+
+          const destination = nextStep(current.head, remaining, current.body)
+          const ateCommit = remaining.includes(destination)
+          const eaten = ateCommit ? new Set(current.eaten).add(destination) : current.eaten
+          const body = destination === current.head
+            ? current.body
+            : [destination, ...current.body].slice(0, Math.min(8, current.body.length + (ateCommit ? 1 : 0)))
+          const phase = eaten.size >= targets.length ? 'restore' : 'eat'
+          return { head: destination, body, eaten, phase }
         }
 
-        const destination = nextStep(current.head, remaining, current.body)
-        const ateCommit = remaining.includes(destination)
-        const eaten = ateCommit ? new Set(current.eaten).add(destination) : current.eaten
+        const eatenTargets = targets.filter((target) => current.eaten.has(target))
+        if (eatenTargets.length === 0) {
+          return { ...current, phase: 'eat' }
+        }
+
+        const searchTargets = eatenTargets.length > 1
+          ? eatenTargets.filter((target) => target !== current.head)
+          : eatenTargets
+        const destination = nextStep(current.head, searchTargets, current.body)
+        const restoredCommit = current.eaten.has(destination)
+        const eaten = new Set(current.eaten)
+        if (restoredCommit) eaten.delete(destination)
         const body = destination === current.head
           ? current.body
-          : [destination, ...current.body].slice(0, Math.min(8, current.body.length + (ateCommit ? 1 : 0)))
-        return { head: destination, body, eaten }
+          : [destination, ...current.body].slice(0, Math.max(1, current.body.length - (restoredCommit ? 1 : 0)))
+        const phase = eaten.size === 0 ? 'eat' : 'restore'
+        return { head: destination, body, eaten, phase }
       })
     }, 180)
     return () => window.clearInterval(timer)
-  }, [live, playing, targets])
-
-  function restart() {
-    setSnake({ ...INITIAL_SNAKE, eaten: new Set() })
-    setPlaying(true)
-  }
+  }, [live, targets])
 
   return <section aria-labelledby="engineering-activity-title">
     <div className="section-head activity-section-head"><div><div className="kicker">Consistency over intensity</div><h2 id="engineering-activity-title">Engineering activity</h2></div><div className="activity-heading-actions"><span className="activity-live" role="status">{statusText}</span><a className="activity-user-badge" href="https://github.com/Stonefaced" target="_blank" rel="noreferrer">@Stonefaced</a></div></div>
@@ -135,7 +151,7 @@ export function Activity() {
           })}
         </div>
       </div>
-      <div className="heat-controls"><span>{live ? targets.length ? `${snake.eaten.size} / ${targets.length} commit nodes eaten` : 'No commit nodes to chase' : 'Live contribution data will appear when available.'}</span><div className="button-row"><button className="small-button" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause snake' : 'Play snake'}>{playing ? <Pause size={12}/> : <Play size={12}/>} {playing ? 'Pause' : 'Play'}</button><button className="small-button" onClick={restart}><RotateCcw size={12}/> Restart</button></div></div>
+      <div className="heat-controls"><span>{live ? targets.length ? snake.phase === 'restore' ? `${snake.eaten.size} / ${targets.length} commit nodes eaten · restoring` : `${snake.eaten.size} / ${targets.length} commit nodes eaten` : 'No commit nodes to chase' : 'Live contribution data will appear when available.'}</span></div>
       {error && <p className="activity-error">Contribution sync is temporarily unavailable; the widget will retry automatically.</p>}
     </div>
   </section>

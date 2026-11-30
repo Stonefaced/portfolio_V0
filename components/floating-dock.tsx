@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BookOpen, BriefcaseBusiness, Code2, FileText, Home, Send, Terminal, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { LinkedInIcon } from '@/components/linkedin-icon'
+import { GITHUB_URL, LINKEDIN_URL } from '@/lib/portfolio-data'
 
 const dockItems = [
   { label: 'Home', href: '/', icon: Home },
@@ -13,7 +15,8 @@ const dockItems = [
   { label: 'Experience', href: '/experience', icon: FileText },
   { label: 'Notes', href: '/notes', icon: BookOpen },
   { label: 'Contact', href: '/contact', icon: Send },
-  { label: 'GitHub', href: 'https://github.com/Stonefaced', external: true, icon: Code2 },
+  { label: 'GitHub', href: GITHUB_URL, external: true, icon: Code2 },
+  { label: 'LinkedIn', href: LINKEDIN_URL, external: true, icon: LinkedInIcon },
 ] as const
 
 export function FloatingDock() {

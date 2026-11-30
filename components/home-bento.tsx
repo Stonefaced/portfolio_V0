@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, Code2, Sparkles, Terminal } from 'lucide-react'
+import { LinkedInIcon } from '@/components/linkedin-icon'
+import { GITHUB_URL, LINKEDIN_URL } from '@/lib/portfolio-data'
 
 const technologies = [
   { name: 'TypeScript', mark: 'TS' },
@@ -52,8 +54,11 @@ export function HomeBento() {
         <span className="bento-index">03 / OPEN SOURCE</span>
         <div className="bento-icon-orbit"><Sparkles size={18}/></div>
         <h3>Learning in Public</h3>
-        <p>Consistently shipping on <a href="https://github.com/Stonefaced" target="_blank" rel="noreferrer">@Stonefaced</a>, sharing the learning loop, and open to thoughtful open-source collaboration.</p>
-        <a className="bento-text-link" href="https://github.com/Stonefaced" target="_blank" rel="noreferrer">Explore GitHub <ArrowUpRight size={14}/></a>
+        <p>Consistently shipping on <a href={GITHUB_URL} target="_blank" rel="noreferrer">@Stonefaced</a>, sharing the learning loop, and open to thoughtful open-source collaboration.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+          <a className="bento-text-link" href={GITHUB_URL} target="_blank" rel="noreferrer">Explore GitHub <ArrowUpRight size={14}/></a>
+          <a className="bento-text-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer"><LinkedInIcon size={13}/> LinkedIn <ArrowUpRight size={14}/></a>
+        </div>
       </article>
       <article className="bento-card bento-card-wide bento-cta-card">
         <div><span className="bento-index">04 / NEXT CHAPTER</span><h3>Open to Collaborations &amp; Summer ’27</h3><p>Have a thoughtful project, a student team, or an opportunity to learn by doing? Let’s connect.</p></div>
