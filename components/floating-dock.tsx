@@ -14,6 +14,7 @@ const dockItems = [
   { label: 'Projects', href: '/projects', icon: BriefcaseBusiness },
   { label: 'Skills', href: '/skills', icon: Wrench },
   { label: 'Experience', href: '/experience', icon: FileText },
+  { label: 'CV', href: '/Asish_Kumar_Patro_CV.pdf', external: true, pdf: true, icon: FileText },
   { label: 'Notes', href: '/notes', icon: BookOpen },
   { label: 'Contact', href: '/contact', icon: Send },
   { label: 'GitHub', href: GITHUB_URL, external: true, icon: Code2 },
@@ -58,6 +59,10 @@ export function FloatingDock() {
 
       if ('terminal' in item) {
         return <button {...commonProps} type="button" key={item.label} aria-label="Open terminal command drawer (Ctrl+K)" onClick={() => { playClick(); window.dispatchEvent(new Event('portfolio:open-terminal')) }}>{contents}</button>
+      }
+
+      if ('pdf' in item && item.pdf) {
+        return <a {...commonProps} key={item.label} href={item.href} aria-label={item.label} target="_blank" rel="noopener noreferrer" onClick={playClick}>{contents}</a>
       }
 
       return <Link {...commonProps} key={item.label} href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined} onClick={playClick}>{contents}</Link>
